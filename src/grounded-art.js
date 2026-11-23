@@ -7,7 +7,7 @@ export function groundedPlacement(level,x,y,width,height,pivot=.5,footY=1){
     .map(s=>({surface:s,y:surfaceAt(s,x)})).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));
   const support=candidates[0],grounded=!!support&&Math.abs(support.y-y)<=64;
   return {x,y:grounded?support.y:y,slope:grounded?(support.surface.y2-support.surface.y1)/(support.surface.x2-support.surface.x1):0,
-    grounded,drawX:-pivot*width,drawY:-footY*height};
+    grounded,surfaceKind:grounded?support.surface.kind:null,drawX:-pivot*width,drawY:-footY*height};
 }
 
 export function drawGroundedSprite(c,art,id,level,cam,x,y,width,height,pivot=.5,mirror=false){
@@ -20,7 +20,7 @@ export function drawGroundedSprite(c,art,id,level,cam,x,y,width,height,pivot=.5,
   const sprite=art.sprites.get(id);if(!sprite)return null;
   const placement=groundedPlacement(level,x,y,width,height,pivot,sprite.groundFootY??1);
   if(id.startsWith('stones-'))placement.drawY+=ROCK_SINK;
-  if(id==='finish-flag')placement.drawY+=4;
+  if(id==='finish-flag')placement.drawY+=placement.surfaceKind==='gravel'?12:4;
   // Nest stones sit slightly within the snow instead of balancing on its edge.
   if(id==='checkpoint')placement.drawY+=height*.3+4;
   if(['signpost','lighthouse','home-lighthouse'].includes(id))placement.drawY+=6;

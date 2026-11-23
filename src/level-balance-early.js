@@ -10,8 +10,10 @@ const add=(level,...solids)=>{
 export function balanceEarlyLevels(levels){
  const [floe,cave,current]=levels;
  if(floe?.id==='chapter-1'){
-  Object.assign(floe.solids.find(s=>s.x1===1040),{x2:1650,y1:300,y2:300,bottom:620,floeVariant:'floe-original-flat'});
-  add(floe,block('early-low-step',3860,4300,340,340,'floe',580),block('early-high-step',4500,4880,270,270,'floe',580),
+  Object.assign(floe.solids.find(s=>s.id==='early-entry-floe'||s.x1===1040),{id:'early-entry-floe',x1:1330,x2:1650,y1:300,y2:300,bottom:470,floeVariant:'floe-original-flat'});
+  Object.assign(floe.solids.find(s=>s.id==='early-upper-floe'||s.x1===6100),{id:'early-upper-floe',x1:6200,x2:6500,bottom:420});
+  for(const s of floe.solids)if(s.x1>=6850)Object.assign(s,{kind:'gravel',snowCap:false});
+  add(floe,block('early-low-step',4000,4300,340,340,'floe',505),block('early-high-step',4610,4910,270,270,'floe',470),
    roof('early-choice-roof',5660,5930,650),block('early-choice-ridge',6200,6490,620,620,'shelf'),
    block('early-upper-runout',6540,6740,280,330,'ramp',500));
  }

@@ -7,6 +7,8 @@ import {drawSeals} from './seals.js';
 import {drawJellyfish} from './jellyfish.js';
 import {drawRings} from './bubble-rings.js';
 import {drawSnowAction,drawSnowballs} from './snowballs.js';
+import {drawSnowAccumulation,permanentSnowCaps} from './snow-accumulation.js';
+import {drawGravel,drawGravelWall,GRAVEL_URL,GRAVEL_WALL_URL,GRAVEL_SURFACE} from './gravel.js';
 import {drawAmbientBubbles} from './ambient-bubbles.js';
 import {drawDizzyEffect} from './dizzy-effect.js';
 import {drawImpactEffects} from './impact-effects.js';
@@ -33,7 +35,7 @@ import {drawBirds} from './birds.js';
 import {VIEW_WIDTH,VIEW_HEIGHT as H} from './camera.js';
 export {resetPose} from './character-state.js';
 function polygon(c,s,cam){c.beginPath();c.moveTo(s.x1-cam.x,s.y1-cam.y);c.lineTo(s.x2-cam.x,s.y2-cam.y);c.lineTo(s.x2-cam.x,s.bottom-cam.y);c.lineTo(s.x1-cam.x,s.bottom-cam.y);c.closePath();}
-function terrain(c,art,s,cam,solids,seabed,snowCaps){
+function terrain(c,art,s,cam,solids,seabed,snowCaps,createdSnow=[]){
   const W=cam.width??VIEW_WIDTH;
   if(s.kind==='weak-wall')return;
   if(s.kind==='reef'){
@@ -66,22 +68,29 @@ function terrain(c,art,s,cam,solids,seabed,snowCaps){
     else drawFloatingIce(c,art,s,cam);
     c.restore();if(s.kind==='tunnel')drawIceBottom(c,art,s,cam);return;
   }
+  if(!drawGravelWall(c,art,s,cam,solids)){
   c.save();if(s.roughBottom)clipIceBottom(c,s,cam);else{polygon(c,s,cam);c.clip();}
   c.transform(1,t.slope,0,1,t.x,t.y);
   const source=art.sprites.get('ice-wall-repeat')||art.sprites.get('ice-cliff');
-  const image=art.wallTexture||art.images.get(source.url||art.ENV+source.file);
-  const r=art.wallTexture?{x:0,y:0,w:image.width,h:image.height}:source.rect;
+  const gravelWall=s.kind==='gravel'&&art.images.get(GRAVEL_WALL_URL);
+  const image=gravelWall||art.wallTexture||art.images.get(source.url||art.ENV+source.file);
+  const r=gravelWall||art.wallTexture?{x:0,y:0,w:image.width,h:image.height}:source.rect;
   const tile=320,start=Math.max(0,Math.floor((cam.x-s.x1)/tile)*tile);
+  // Keep the wall behind the opaque gravel band so its transparent peaks
+  // retain their natural outline instead of revealing a straight wall top.
+  const wallStart=s.kind==='gravel'&&art.images.get(GRAVEL_URL)?GRAVEL_SURFACE.wallStart:s.snowCap===false?0:SNOW_CAP.wallStart;
   for(let x=start;x<t.width&&x<cam.x-s.x1+W+tile;x+=tile){
-    for(let y=SNOW_CAP.wallStart;y<height+tile;y+=tile){
+    for(let y=wallStart;y<height+tile;y+=tile){
       c.drawImage(image,r.x,r.y,r.w,r.h,x,y,tile+.5,tile+.5);
     }
   }
   c.restore();
-  c.save();if(s.roughBottom)clipIceBottom(c,s,cam);drawWallCracks(c,art,s,cam);c.restore();
+  }
+  if(s.kind!=='gravel'){c.save();if(s.roughBottom)clipIceBottom(c,s,cam);drawWallCracks(c,art,s,cam);c.restore();}
   drawWallPencilEdges(c,art,s,solids,cam);
   if(s.roughBottom)drawIceBottom(c,art,s,cam);
-  snowCaps.push(s);
+  if(s.kind==='gravel')drawGravel(c,art,s,cam,createdSnow.filter(cap=>solids[cap.snowSourceIndex]===s));
+  else if(s.snowCap!==false)snowCaps.push(s);
 }
 function snowCap(c,art,s,cam,solids){
   const W=cam.width??VIEW_WIDTH,t=surfaceTransform(s,cam),tile=320;
@@ -107,7 +116,7 @@ function penguin(c,art,p,cam,time,level,menu=false){
   const clip=art.character.animations[pose];
   const frame=pose==='landing'?clip.frames[p.grounded?animationFrame(clip,.15+landAge):0]:clip.frames[animationFrame(clip,pose==='walk'?walkTime:time)];
   const scale=(pose==='slide'||pose==='swim'?69/clip.frames[0].contentBounds[2]:48/clip.frames[0].contentBounds[3])*(menu?3.25:1);
-  const [bx,by,bw,bh]=frame.contentBounds,x=menu?(cam.width??VIEW_WIDTH)/2:p.x-cam.x,y=menu?445:p.y-cam.y+(p.grounded?3:0);
+  const [bx,by,bw,bh]=frame.contentBounds,x=menu?(cam.width??VIEW_WIDTH)/2:p.x-cam.x,y=menu?445:p.y-cam.y+(p.grounded?3+(p.onGravel?6:0):0);
   let tilt=0;
   if(pose==='swim')tilt=swimTilt;
   else if(p.grounded){
@@ -244,16 +253,18 @@ export function render(c,state,level){
       }c.restore();
     }
     decorations(c,art,level,cam,true);
-    const snowCaps=[];
+    const snowCaps=[],createdSnow=permanentSnowCaps(p,level);
     // Shore outlines stay in front of adjoining floes, including their
     // shaking and breaking frames which can extend across the shared edge.
     for(const s of level.solids)if(s.kind==='floe'&&s.x2>cam.x&&s.x1<cam.x+W)terrain(c,art,s,cam,level.solids,level.bottom,snowCaps);
     drawThin(c,art,level,cam);
-    for(const s of level.solids)if(s.kind!=='floe'&&s.x2>cam.x&&s.x1<cam.x+W)terrain(c,art,s,cam,level.solids,level.bottom,snowCaps);
+    for(const s of level.solids)if(s.kind!=='floe'&&s.x2>cam.x&&s.x1<cam.x+W)terrain(c,art,s,cam,level.solids,level.bottom,snowCaps,createdSnow);
     drawBreakableWalls(c,art,level,cam);
     // Rounded snow ends overhang the platform. Paint them after every wall
     // so a taller neighbour cannot cut off that small foreground lip.
-    for(const s of snowCaps)snowCap(c,art,s,cam,level.solids);
+    const snowSurfaces=[...level.solids,...createdSnow];
+    for(const s of [...snowCaps,...createdSnow])snowCap(c,art,s,cam,snowSurfaces);
+    drawSnowAccumulation(c,art,p,level,cam);
     decorations(c,art,level,cam);
     for(const original of level.rocks||[]){
       const rock=rockAppearance(original,p);

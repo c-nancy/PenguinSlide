@@ -3,6 +3,7 @@ import {iceBottomAt} from './bottom-edge.js';
 import {hasShape,shapeOverlap} from './shape-collision.js';
 import {rockOverlap} from './rock-outline.js';
 import {scatteredRock} from './stone-animation.js';
+import {depositSnow,hasSnowCover,snowWorld} from './snow-accumulation.js';
 
 export const SNOWBALL_URL=new URL('../assets/character/animations/snowball/snowball.png',import.meta.url).href;
 export const SNOWBALL_IMPACT_URLS=[
@@ -13,8 +14,9 @@ export const SNOWBALL_IMPACT_URLS=[
 const IMPACT_DURATION=.38;
 export const SNOW_ACTION={release:.62,duration:.84,scale:48/406,radius:5.3};
 export function canThrowSnowball(p,world){
+ world=snowWorld(p,world);
  return p.grounded&&!p.wet&&!p.dead&&!p.finished&&!p.controlLock&&!p.hitStop&&
-  world.solids.some(s=>!['reef','weak-wall'].includes(s.kind)&&!s.wallSection&&!s.caveRoof&&
+  world.solids.some(s=>hasSnowCover(s)&&
    p.x+17>s.x1&&p.x-17<s.x2&&Math.abs(p.y+22-surfaceAt(s,p.x))<5);
 }
 export function prepareSnowAction(p,input,world,dt){
@@ -40,7 +42,7 @@ export function prepareSnowAction(p,input,world,dt){
 }
 function hitsTerrain(ball,world,p){
  const r=SNOW_ACTION.radius,box={left:ball.x-r,right:ball.x+r,top:ball.y-r,bottom:ball.y+r};
- return world.solids.some(s=>{
+ return world.solids.find(s=>{
   if(hasShape(s))return shapeOverlap(s,box);
   return box.right>s.x1&&box.left<s.x2&&box.bottom>surfaceAt(s,ball.x)&&box.top<iceBottomAt(s,ball.x);
  })||(world.rocks||[]).some(rock=>rockOverlap(p.brokenRocks.includes(rock.id)?scatteredRock(rock):rock,box));
@@ -49,6 +51,7 @@ function burst(p,ball){
  p.snowImpacts.push({x:ball.x,y:ball.y,age:0});
 }
 export function advanceSnowballs(p,world,dt){
+ world=snowWorld(p,world);
  p.snowballFlights=[];
  for(const impact of p.snowImpacts)impact.age+=dt;
  p.snowImpacts=p.snowImpacts.filter(impact=>impact.age<IMPACT_DURATION);
@@ -58,9 +61,11 @@ export function advanceSnowballs(p,world,dt){
   ball.age+=dt;ball.vy+=650*dt;
   const steps=Math.max(1,Math.ceil(Math.hypot(ball.vx,ball.vy)*dt/3));
   for(let i=0;i<steps;i++){
+   const previous={x:ball.x,y:ball.y};
    ball.x+=ball.vx*dt/steps;ball.y+=ball.vy*dt/steps;
    flight.x2=ball.x;flight.y2=ball.y;
-   if(hitsTerrain(ball,world,p)){burst(p,ball);return false;}
+   const terrain=hitsTerrain(ball,world,p);
+   if(terrain){if(typeof terrain==='object')depositSnow(p,world,terrain,ball,previous);burst(p,ball);return false;}
    const surface=world.basinSurfaces?.find(b=>ball.x>=b.left&&ball.x<=b.right)?.waterY??world.waterY;
    if(world.waters.some(([a,b])=>ball.x>=a&&ball.x<=b)&&ball.y+SNOW_ACTION.radius>=surface){
     burst(p,{x:ball.x,y:surface});return false;

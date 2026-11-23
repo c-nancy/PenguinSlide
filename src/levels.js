@@ -1,3 +1,4 @@
+import {GRAVEL_LEVEL} from './gravel-level.js';
 import {surfaceAt} from './level.js';
 import {reefBlock} from './reefs.js';
 import {placeBirds} from './bird-perches.js';
@@ -257,6 +258,7 @@ STORY_LEVELS.find(level=>level.id==='chapter-13').goal.kind='shore';
 STORY_LEVELS.push(RETURNING_TIDE_LEVEL);
 STORY_LEVELS.push(BENEATH_THIN_ICE_LEVEL);
 STORY_LEVELS.push(JELLYFISH_LEVEL);
+STORY_LEVELS.push(GRAVEL_LEVEL);
 // Assign existing silhouettes before adding new floes. Later chapters retain
 // their original artwork even when another chapter gains a receiving platform.
 const floeVariants=['floe-original-pointed','floe-offset','floe-original-flat','floe-double-point','floe-shallow'];

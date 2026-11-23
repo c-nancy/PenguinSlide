@@ -11,6 +11,7 @@ import {waterCurrentAt} from './currents.js';
 import {collideReefs} from './reefs.js';
 import {prepareSnowAction,advanceSnowballs,canThrowSnowball} from './snowballs.js';
 import {advanceJellyfish} from './jellyfish.js';
+import {advanceSnowAccumulation,snowWorld} from './snow-accumulation.js';
 
 // Distances are world pixels; velocities are pixels/second. Mass is normalized to 1.
 export const CONFIG = Object.freeze({
@@ -28,7 +29,7 @@ const depthForce=depth=>.4+chargeForDepth(depth);
 const storedWork=depth=>depth*CONFIG.energyPerDepth*depthForce(depth);
 export const remainingCharge = p => clamp(p.energy/storedWork(CONFIG.maxDepth),0,1);
 export function createPlayer(x=150,y=238) {
-  return {jellyTime:0,jellyCooldown:0,jellyRepels:[],iceWorld:null,platformVX:0,x,y,vx:0,vy:0,wet:false,grounded:false,maxDepth:0,energy:0,boosting:false,
+  return {onGravel:false,snowPiles:[],jellyTime:0,jellyCooldown:0,jellyRepels:[],iceWorld:null,platformVX:0,x,y,vx:0,vy:0,wet:false,grounded:false,maxDepth:0,energy:0,boosting:false,
     facing:1,event:null,snowAction:null,snowHeld:false,snowballs:[],snowImpacts:[],snowballFlights:[],waterSoundEvent:null,waterEntrySounded:false,waterExitSounded:false,checkpoint:false,checkpointIndex:-1,checkpointGates:null,levelId:null,finished:false,lastCharge:0,surfaceJumped:false,
     forceSlide:0,sliding:false,slideDriveTime:0,slideDriveDirection:0,brokenRocks:[],rockContacts:[],rockDebris:[],rockPasses:[],rockBounce:false,rockTrip:false,chargeFloor:0,rechargePending:false,...healthState()};
 }
@@ -39,8 +40,9 @@ export function resetPlayer(p,level,fromStart=false) {
   const saved=!!(!fromStart&&p.checkpoint&&checkpoint&&(!p.levelId||!level.id||p.levelId===level.id));
   const at=saved?checkpoint:level.start;
   const checkpointGates=saved&&p.checkpointGates?p.checkpointGates.map(g=>({...g})):null;
+  const snowPiles=saved?(p.snowPiles||[]).filter(v=>v.count===5).map(v=>({...v})):[];
   Object.assign(p,createPlayer(at.x,at.y),{health:saved?HEALTH.max:clamp(level.initialHealth??HEALTH.max,1,HEALTH.max),
-    checkpoint:saved,checkpointIndex:saved?index:-1,checkpointGates,levelId:level.id||null});
+    checkpoint:saved,checkpointIndex:saved?index:-1,checkpointGates,snowPiles,levelId:level.id||null});
 }
 function waterColumn(p,level) {
   return level.waters.some(([a,b])=>p.x>=a&&p.x<=b) &&
@@ -77,7 +79,7 @@ function supportFor(p,level) {
   // same footprint. Otherwise an overhanging body can land without being able
   // to walk or jump, and the painted slope blocks both movement axes.
   const atFoot=s=>Math.abs(p.y+CONFIG.halfHeight-surfaceAt(s,p.x))<5;
-  return level.solids.find(s=>s.kind!=='reef'&&p.x>=s.x1&&p.x<=s.x2&&atFoot(s))||
+  return level.solids.find(s=>s.generatedSnow&&p.x>=s.x1&&p.x<=s.x2&&atFoot(s))||level.solids.find(s=>s.kind!=='reef'&&p.x>=s.x1&&p.x<=s.x2&&atFoot(s))||
     level.solids.find(s=>s.kind!=='reef'&&(hasShape(s)||level.actors?.length)&&p.x+CONFIG.radius>s.x1&&p.x-CONFIG.radius<s.x2&&atFoot(s));
 }
 function exposedSideTop(s,left,level){
@@ -130,6 +132,11 @@ function touchingSurfaces(p,level){
 function moveOnIce(p,s,ix,dt) {
   const t=tangent(s);
   let speed=p.vx*t.x+p.vy*t.y;
+  if(s.kind==='gravel'){
+    const target=ix*120,change=(ix?600:900)*dt;
+    speed=clamp(speed+clamp(target-speed,-change,change),-120,120);
+    p.vx=speed*t.x;p.vy=speed*t.y;p.forceSlide=0;p.sliding=false;p.slideDriveTime=0;p.slideDriveDirection=0;return;
+  }
   const forward=ix!==0&&ix*speed>=0;
   const building=forward&&isSliding(p);
   if(!building||p.slideDriveDirection!==Math.sign(ix))p.slideDriveTime=0;
@@ -250,7 +257,9 @@ function stepCore(p,input,level,dt) {
   if(!p.levelId&&level.id)p.levelId=level.id;
   if(p.finished||p.dead)return;
   p.forceSlide=Math.max(0,(p.forceSlide||0)-dt);
+  advanceSnowAccumulation(p,level,dt);
   advanceSnowballs(p,level,dt);
+  level=snowWorld(p,level);
   p.rockEvent=null;p.rockHit=null;
   for(const e of p.rockDebris)e.age=Math.min(.36,e.age+dt);
   p.invulnerable=Math.max(0,p.invulnerable-dt);
@@ -313,6 +322,7 @@ function stepCore(p,input,level,dt) {
   if(ix)p.facing=Math.sign(ix);
   if(wasWet)recordDepth(p,level);
   const support=wasGrounded?supportFor(p,level):null;
+  p.onGravel=!!(support?.kind==='gravel'&&!p.wet);
   const groundMotion=!!support&&!jump&&!wasWet;
   if(groundMotion){if(p.snowAction)p.vx=p.vy=0;else moveOnIce(p,support,ix,dt);}
   else {
@@ -388,6 +398,8 @@ function stepCore(p,input,level,dt) {
     }
   }
   if(p.y+CONFIG.halfHeight>level.bottom){impact('floor',Math.max(0,incoming.vy),0,-1,{kind:'landing',angle:landingAngle(incoming.vx,incoming.vy)});p.y=level.bottom-CONFIG.halfHeight;p.vy=Math.min(0,p.vy);}
+  p.onGravel=!!(p.grounded&&!p.wet&&supportFor(p,level)?.kind==='gravel');
+  if(p.onGravel){p.forceSlide=0;p.sliding=false;p.slideDriveTime=0;p.slideDriveDirection=0;p.vx=clamp(p.vx,-120,120);}
   if(p.rockBounce&&p.grounded){
     for(let i=impacts.length-1;i>=0;i--)if(impacts[i].kind==='landing')impacts.splice(i,1);
     p.rockBounce=false;

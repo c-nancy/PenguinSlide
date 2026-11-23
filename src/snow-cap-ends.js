@@ -1,7 +1,7 @@
 import {SNOW_CAP} from './snow-cap.js';
 
 export function snowCapEnds(s,solids){
-  const connects=side=>solids.some(other=>other!==s&&
+  const connects=side=>solids.some(other=>other!==s&&other.kind!=='gravel'&&other.snowCap!==false&&
     Math.abs((side==='left'?other.x2:other.x1)-(side==='left'?s.x1:s.x2))<.01&&
     Math.abs((side==='left'?other.y2:other.y1)-(side==='left'?s.y1:s.y2))<1);
   return {left:!connects('left'),right:!connects('right')};

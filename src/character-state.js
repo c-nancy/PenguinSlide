@@ -14,9 +14,9 @@ export function characterMotion(p,time,menu=false){
   if(p.grounded&&!p.wet&&!menu){
     // Separate rest/step thresholds keep tiny residual motion from restarting the walk.
     const standing=speed<12||(state.gait==='idle'&&speed<18);
-    state.gait=standing?'idle':speed<(state.gait==='slide'?200:240)?'walk':'slide';
+    state.gait=standing?'idle':p.onGravel||speed<(state.gait==='slide'?200:240)?'walk':'slide';
   }else state.gait='idle';
-  const pose=menu?'idle':p.wet?'swim':p.rockTrip&&!p.grounded?'landing':p.forceSlide>0?'slide':p.grounded?(landAge<.44?'landing':state.gait):'landing';
+  const pose=menu?'idle':p.wet?'swim':p.rockTrip&&!p.grounded?'landing':p.forceSlide>0&&!p.onGravel?'slide':p.grounded?(landAge<.44?'landing':state.gait):'landing';
   // Accumulate only the new interval: multiplying the whole game clock by a
   // changing speed would jump between frames. HUD reads at the same time add zero.
   if(pose==='walk'&&state.pose==='walk')state.walkTime+=Math.max(0,time-state.time)*Math.hypot(relativeVX,p.vy||0)/90;

@@ -4,7 +4,7 @@ import {scatteredRock} from './stone-animation.js';
 import {HEALTH} from './health.js';
 export const ROCKS={heightCutoff:24,bounceSpeed:125,tripBounceSpeed:180,tripForwardSpeed:220,damage:5,walkingDamage:15};
 export const isLowRock=rock=>rock.type?rock.type==='low':rock.h<=ROCKS.heightCutoff;
-export function isSliding(p){return !p.wet&&((p.forceSlide||0)>0||(p.grounded&&Math.abs(p.vx)>=(p.sliding?200:240)));}
+export function isSliding(p){return !p.onGravel&&!p.wet&&((p.forceSlide||0)>0||(p.grounded&&Math.abs(p.vx)>=(p.sliding?200:240)));}
 
 export function collideRocks(p,level,old){
   const contacts=[];

@@ -1,6 +1,7 @@
 import {waterCurrentAt} from './currents.js';
 import {shapeSweep} from './shape-collision.js';
 import {surfaceAt} from './level.js';
+import {snowWorld} from './snow-accumulation.js';
 export function movingWorld(p,level){
  if(!level.movingIce?.length&&!level.thinIce?.length&&!level.tide&&!level.gates)return level;
  if(p.iceWorld?.source===level)return p.iceWorld;
@@ -19,14 +20,16 @@ export function movingWorld(p,level){
  p.iceWorld={...level,waterY,source:level,actors,thinActors,gateActors,basinSurfaces,solids:[...level.solids,...actors,...thinActors,...gateActors]};return p.iceWorld;
 }
 export function riddenIce(p,world){
- return p.grounded&&!p.wet?world.actors?.find(s=>p.x+17>s.x1&&p.x-17<s.x2&&Math.abs(p.y+22-surfaceAt(s,p.x))<5):null;
+ if(!p.grounded||p.wet)return null;
+ const cap=snowWorld(p,world).solids.find(s=>s.generatedSnow&&p.x+17>s.x1&&p.x-17<s.x2&&Math.abs(p.y+22-surfaceAt(s,p.x))<5);
+ return world.actors?.find(s=>cap?world.solids[cap.snowSourceIndex]===s:p.x+17>s.x1&&p.x-17<s.x2&&Math.abs(p.y+22-surfaceAt(s,p.x))<5);
 }
 export function advanceIce(world,p,dt){
  const hits=[];
  for(const s of world.actors||[]){
   const old={...s,localShape:s.localShape},start=s.x1,width=s.x2-s.x1;
   s.x1-=s.pushOffset;
-  const riding=p.grounded&&!p.wet&&p.x+17>s.x1&&p.x-17<s.x2&&Math.abs(p.y+22-surfaceAt(s,p.x))<5;
+  const riding=riddenIce(p,world)===s;
   if(s.motion==='water'){
    const water=world.basinSurfaces?.[s.basin]?.waterY??world.source.waterY;
    const dy=water+s.freeboard-s.y1;
