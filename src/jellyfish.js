@@ -47,12 +47,14 @@ export function jellyfishPose(j,time=0,repel=null,level=null){
  const contraction=Math.max(0,Math.min(1,(phase-.25)/.5));
  const advance=contraction*contraction*(3-2*contraction);
  const wave=Math.cos(2*Math.PI*(beat+advance)/pulses);
- // Vertical resting drift fades before contraction; subtle sideways wandering continues.
+ // Resting drift fades before contraction; broader, slow sideways wandering
+ // keeps each animal visibly afloat without becoming a horizontal patrol.
  const rest=phase>=.75?phase-.75:phase+.25;
  const drift=phase<.25||phase>=.75?Math.sin(2*Math.PI*rest)**2:0;
  const seed=j.x*.13+j.y*.17+(j.phase||0)*7;
- const offsetX=5*driftNoise(time*.45,seed);
- const offsetY=2*drift*driftNoise(time*.65,seed+19);
+ const offsetX=20*driftNoise(time*.35,seed);
+ // Keep the upper patrol limit: amplified drift must not expose the umbrella.
+ const offsetY=Math.max(-Math.abs(j.dy||0)-(j.dy||0)*wave,8*drift*driftNoise(time*.65,seed+19));
  const pose={x:j.x+offsetX,y:j.y+(j.dy||0)*wave+offsetY,w:j.width||170,h:(j.width||170)*1112/1415,frame};
  if(repel){
   const offset=limitRepel(pose,repelOffset(repel,time),level);

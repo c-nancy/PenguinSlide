@@ -1,3 +1,4 @@
+import {reefBlock} from './reefs.js';
 // Campaign-only geometry. Replacing by stable IDs keeps repeated application safe.
 const block=(id,x1,x2,y1,y2=y1,kind='floe',bottom=1280)=>({id,x1,x2,y1,y2,kind,bottom,...(kind==='floe'?{floeVariant:'floe-original-flat'}:{})});
 const roof=(id,x1,x2,bottom)=>block(id,x1,x2,200,200,'tunnel',bottom);
@@ -26,9 +27,9 @@ export function balanceEarlyLevels(levels){
   // Preserve the floe's size while lowering its whole painted/collision body
   // into the water; its snow surface sits 30 px above the waterline.
   Object.assign(cave.solids.find(s=>s.kind==='floe'&&s.x1===4300),{y1:350,y2:350,bottom:570});
-  Object.assign(cave.solids.find(s=>s.id==='early-second-shelf'||s.x1===4150),{x1:3500,x2:3780,y1:790,y2:790,id:'early-second-shelf'});
-  add(cave,block('early-first-ridge',1190,1550,850,850,'ridge'),roof('early-second-roof',3960,4100,830),
-   roof('early-later-roof',5880,6230,650),block('early-later-ridge',6360,6500,840,840,'shelf'),
+  Object.assign(cave.solids.find(s=>s.id==='early-second-shelf'||s.x1===4150),reefBlock(3540,200,'ice-block-03',cave.bottom),{id:'early-second-shelf'});
+  add(cave,{...reefBlock(1140,460,'ice-block-01',cave.bottom),id:'early-first-ridge'},roof('early-second-roof',3960,4100,830),
+   roof('early-later-roof',5880,6230,650),{...reefBlock(6325,175,'ice-block-03',cave.bottom),id:'early-later-ridge'},
    roof('early-exit-roof',8220,8430,540));
  }
  if(current?.id==='chapter-3'){
@@ -37,8 +38,8 @@ export function balanceEarlyLevels(levels){
   Object.assign(current.currents[3],{x2:10700});
   current.solids=current.solids.filter(s=>s.id!=='early-gentle-brake');
   add(current,roof('early-braking-roof',4510,4780,610),
-   block('early-reverse-ridge',7120,7510,810,810,'shelf'),roof('early-reverse-exit',7900,8150,830),
-   block('early-current-reception',11200,11840,395,350,'ramp',620));
+   {...reefBlock(7140,350,'ice-block-01',current.bottom),id:'early-reverse-ridge'},roof('early-reverse-exit',7900,8150,830),
+   {...block('early-current-reception',11200,11840,395,350,'ramp',620),roughBottom:{height:48,variant:'angular-edge-01'}});
  }
  return levels;
 }

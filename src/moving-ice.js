@@ -2,10 +2,13 @@ import {waterCurrentAt} from './currents.js';
 import {shapeSweep} from './shape-collision.js';
 import {surfaceAt} from './level.js';
 import {snowWorld} from './snow-accumulation.js';
+import {tideSurface} from './tides.js';
 export function movingWorld(p,level){
  if(!level.movingIce?.length&&!level.thinIce?.length&&!level.tide&&!level.gates)return level;
  if(p.iceWorld?.source===level)return p.iceWorld;
- const actors=(level.movingIce||[]).map(def=>({...def,vx:0,delta:0,clock:0,active:false,pushOffset:0,pushVX:0,localShape:{...def}}));
+ const tideFloes=level.tide?level.solids.filter(s=>s.kind==='floe'):[];
+ const floating=tideFloes.map((s,i)=>({...s,id:s.id||`tidal-floe-${i}`,motion:'water',freeboard:Math.min(-20,s.y1-level.waterY)}));
+ const actors=[...(level.movingIce||[]),...floating].map(def=>({...def,vx:0,delta:0,clock:0,active:false,pushOffset:0,pushVX:0,localShape:{...def}}));
  const thinActors=(level.thinIce||[]).map(s=>({...s,thin:true,phase:'intact',age:0,restore:0,...(s.motion==='water'?{localShape:{...s}}:{})}));
  const gateActors=(level.gates||[]).map((g,i)=>{
   const saved=level.checkpointGateState&&p.checkpoint?p.checkpointGates?.find(state=>state.id===g.id):null;
@@ -14,10 +17,12 @@ export function movingWorld(p,level){
  });
  const basinSurfaces=level.basins?.map(b=>({...b,waterY:b.initial-(b.feed===undefined?0:(b.initial-b.target)*gateActors[b.feed].fill)}));
  for(const s of [...actors,...thinActors])if(s.motion==='water'){
-  const dy=basinSurfaces[s.basin].waterY+s.freeboard-s.y1;s.y1+=dy;s.y2+=dy;s.bottom+=dy;
+  const water=basinSurfaces?.[s.basin]?.waterY??tideSurface(level,0);
+  const dy=water+s.freeboard-s.y1;s.y1+=dy;s.y2+=dy;s.bottom+=dy;
  }
- const waterY=basinSurfaces?.find(b=>p.x>=b.left&&p.x<=b.right)?.waterY??level.waterY;
- p.iceWorld={...level,waterY,source:level,actors,thinActors,gateActors,basinSurfaces,solids:[...level.solids,...actors,...thinActors,...gateActors]};return p.iceWorld;
+ const waterY=basinSurfaces?.find(b=>p.x>=b.left&&p.x<=b.right)?.waterY??tideSurface(level,0);
+ const staticSolids=level.solids.filter(s=>!tideFloes.includes(s));
+ p.iceWorld={...level,waterY,source:level,staticSolids,actors,thinActors,gateActors,basinSurfaces,solids:[...staticSolids,...actors,...thinActors,...gateActors]};return p.iceWorld;
 }
 export function riddenIce(p,world){
  if(!p.grounded||p.wet)return null;
@@ -31,7 +36,7 @@ export function advanceIce(world,p,dt){
   s.x1-=s.pushOffset;
   const riding=riddenIce(p,world)===s;
   if(s.motion==='water'){
-   const water=world.basinSurfaces?.[s.basin]?.waterY??world.source.waterY;
+   const water=world.basinSurfaces?.[s.basin]?.waterY??world.waterY;
    const dy=water+s.freeboard-s.y1;
    s.y1+=dy;s.y2+=dy;s.bottom+=dy;s.deltaY=dy;s.delta=0;s.vx=0;s.vy=dy/dt;
    if(riding)p.y+=dy;

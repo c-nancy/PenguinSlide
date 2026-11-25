@@ -17,7 +17,9 @@ export const BOTTOM_EDGE_URLS=[
  new URL('../assets/terrain/walls/curved-edges/angular-edge-03.png',import.meta.url).href
 ];
 export function bottomEdge(s){
- const index=Math.abs(Math.floor(s.x1/100))%BOTTOM_EDGE_URLS.length;
+ const selected=BOTTOM_EDGE_URLS.findIndex(url=>url.endsWith(`/${s.roughBottom?.variant}.png`));
+ // Moving bodies retain the same artwork as their authored collision shape.
+ const index=selected>=0?selected:Math.abs(Math.floor((s.localShape?.x1??s.x1)/100))%BOTTOM_EDGE_URLS.length;
  const url=BOTTOM_EDGE_URLS[index],id=url.split('/').at(-1).slice(0,-4);
  return {...BOTTOM_EDGES[id],url};
 }

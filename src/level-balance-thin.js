@@ -1,3 +1,5 @@
+import {reefBlock} from './reefs.js';
+
 export function balanceThinLevels(levels){
  const intro=levels[5],sequel=levels[6];
  if(intro?.id==='chapter-6'){
@@ -9,7 +11,7 @@ export function balanceThinLevels(levels){
   Object.assign(intro.thinIce.find(s=>s.id==='choice-4'),{x1:7010,x2:7160,y1:320,y2:320,bottom:410});
   Object.assign(intro.thinIce.find(s=>s.id==='choice-5'),{x1:7250,x2:7400});
   if(!intro.solids.some(s=>s.id==='thin-final-rest'))intro.solids.push({id:'thin-final-rest',x1:6651,x2:6900,y1:320,y2:320,bottom:480,kind:'floe',floeVariant:'floe-shallow'});
-  if(!intro.solids.some(s=>s.id==='thin-tunnel-exit-ridge'))intro.solids.push({id:'thin-tunnel-exit-ridge',x1:5010,x2:5100,y1:630,y2:630,bottom:1040,kind:'shelf'});
+  if(!intro.solids.some(s=>s.id==='thin-tunnel-exit-ridge'))intro.solids.push({...reefBlock(4880,220,'ice-block-03',intro.bottom),id:'thin-tunnel-exit-ridge'});
   intro.solids.sort((a,b)=>a.x1-b.x1);
  }
  if(sequel?.id==='chapter-7'){

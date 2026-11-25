@@ -220,7 +220,7 @@ function stepWorld(p,input,level,dt){
   if(!level.movingIce?.length&&!level.thinIce?.length&&!level.tide&&!level.gates)return stepCore(p,input,level,dt);
   if(p.finished||p.dead)return;
   const world=movingWorld(p,level),ride=riddenIce(p,world),oldVX=ride?.vx||0;
-  if(level.tide)advanceTide(world,p,input,dt);
+  if(level.tide)advanceTide(world,p,input,dt,ride);
   if(level.gates)advanceGates(world,p,input,dt);
   const previous={x:p.x,y:p.y};
   advanceThin(world,p,dt);

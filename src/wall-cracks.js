@@ -4,6 +4,9 @@ import {drawSprite} from './art.js';
 const variants=[{id:'crack-long',aspect:.22,opacity:.85},{id:'crack-diagonal',aspect:1.23,opacity:.85},{id:'crack-cross',aspect:.70,opacity:.52}];
 const layouts=new WeakMap();
 export function wallCrackLayout(s){
+  // Seed and cache decorations on the authored shape, not its first visible
+  // position during motion. Drawing still translates them with the actor.
+  s=s.localShape??s;
   if(layouts.has(s))return layouts.get(s);
   const width=s.x2-s.x1,height=s.bottom-Math.max(s.y1,s.y2),innerW=width-48,innerH=height-84;
   if(innerW<100||innerH<90)return [];
