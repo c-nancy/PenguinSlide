@@ -247,12 +247,12 @@ STORY_LEVELS.push(chapter(13,'跃入冰隙','cave',[
  reefBlock(6820,440,'reef-01'),reefBlock(7490,400,'reef-02'),
  caveRoof(8200,9100,150),block(8200,9100,270,270,'checkpoint'),block(9100,9400,270),
  reefBlock(9770,470,'reef-03'),
- caveRoof(10800,11400,40),block(10800,11400,290),
+ caveRoof(10800,11400,520),block(10800,11400,660),
  reefBlock(11550,380,'reef-01'),reefBlock(12080,300,'reef-02'),
  caveRoof(12800,13600,130),block(12800,13600,250),block(13600,14500,250,250,'finish')
-],[[650,1500],[2100,3700],[4450,5900],[6600,8200],[9400,10800],[11400,12800]],[4170,8750],14250,
+],[[650,1500],[2100,3700],[4450,5900],[6600,8200],[9400,12800]],[4170,8750],14250,
  {entry:'',mid:'',exit:'',transition:''},{bottom:1040,
- openings:[{left:1500,right:2100,floor:370},{left:3700,right:4450,floor:280},{left:5900,right:6600,floor:310},{left:8200,right:9100,floor:270},{left:10800,right:11400,floor:290},{left:12800,right:13600,floor:250}],
+ openings:[{left:1500,right:2100,floor:370},{left:3700,right:4450,floor:280},{left:5900,right:6600,floor:310},{left:8200,right:9100,floor:270},{left:10800,right:11400,floor:660,underwater:true},{left:12800,right:13600,floor:250}],
  goal:{x:14280,y:250,kind:'lighthouse'}}));
 STORY_LEVELS.find(level=>level.id==='chapter-13').goal.kind='shore';
 STORY_LEVELS.push(RETURNING_TIDE_LEVEL);

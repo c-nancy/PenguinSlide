@@ -15,46 +15,69 @@
       <a class="brand" href="./" aria-label="去远方首页"><span class="brand-icon">❄</span><span>去远方<small>TO DISTANT SHORES</small></span></a>
       <nav aria-label="游戏工具">
         <button id="chapters" class="text-button">章节</button>
+        <button id="field-guide-open" class="icon-button" aria-label="打开生物图鉴" aria-haspopup="dialog" title="生物图鉴" disabled>
+        </button>
         <button id="music" class="icon-button" aria-label="关闭背景音乐" aria-pressed="true" title="关闭背景音乐">
-          <svg class="music-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M9 18V6l11-2v12"/>
-            <ellipse cx="6" cy="18" rx="3" ry="2.25" transform="rotate(-18 6 18)"/>
-            <ellipse cx="17" cy="16" rx="3" ry="2.25" transform="rotate(-18 17 16)"/>
-            <path class="music-mute-mark" d="M4 3l17 18"/>
-          </svg>
         </button>
         <button id="pause" class="icon-button" aria-label="暂停游戏" title="暂停 / 继续">Ⅱ</button>
       </nav>
     </header>
 
     <div class="game-layout">
-      <section class="game-frame" data-mode="menu" aria-label="企鹅横版闯关游戏">  
-        <canvas id="game" width="1280" height="720" tabindex="0" aria-label="企鹅游戏画面"></canvas>  
-        <img id="menu-cover" class="menu-cover" src="./assets/menu/cover.webp" width="1280" height="720" fetchpriority="high" alt="企鹅站在冰块上，远处是冰海与雪山">  
-        <div class="vignette"></div>  
-        <div class="game-top" id="game-hud" hidden>  
-          <div class="chapter"><span class="eyebrow" id="chapter-number">1/5</span><strong id="stage">初见冰海</strong><div class="health-box" id="health-box"><span class="sr-only" id="health-value" aria-hidden="true">100 / 100</span><div class="health-fish-track" id="health-meter" role="progressbar" aria-label="生命值：每条小鱼代表20%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div></div></div>  
-          <div class="route" role="progressbar" aria-label="本章行进进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="route-nest" role="img" aria-label="起点企鹅巢"></span><div class="route-track" aria-hidden="true"><i id="route-fill"></i><b id="route-dot"></b></div><span id="route-end" class="route-flag" role="img" aria-label="终点旗子"></span></div>  
-          <button id="retry" class="glass-button">↻ <span id="retry-label">回起点重试</span></button>  
-        </div>  
-        <div class="game-bottom" id="bottom-hud" hidden>  
-          <div class="movement"><span id="mode-icon" role="img" aria-label="冰面滑行">↝</span><div hidden><small id="mode-label">冰面滑行</small><strong id="speed" hidden aria-hidden="true">0 <em>m/s</em></strong></div></div>  
-          <div class="charge-box" hidden aria-hidden="true"><div class="charge-heading"><span id="charge-label">深潜蓄力</span><strong id="charge-value" hidden aria-hidden="true">0%</strong></div><div class="charge-track"><i id="charge-fill"></i></div><small id="charge-hint" hidden></small></div><div id="charge-meter" class="sr-only" role="progressbar" aria-label="深潜能量：企鹅周围的气泡" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>  
-        </div>  
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>  
-        <div class="overlay" id="overlay">  
-          <div class="intro" id="intro">  
-            <span class="intro-kicker"><i></i> 一场出于好奇的旅行</span>  
-            <h1>向深蓝潜去，<br>向天空<span>跃起。</span></h1>  
-            <p>它主动离开了企鹅群，开始独自旅行。<br>它想去看看，大海的另一边。</p>  
-            <button class="primary-button" id="start">Start</button>  
-            <p id="loading-status" class="loading-status" role="status" aria-live="polite">正在准备旅程…</p>  
-            <button class="intro-chapters" id="intro-chapters">翻开旅程目录</button><p class="journey-status" id="journey-status">两段练习与十三章旅程 · 已走过 0 / 15 站</p>  
-          </div>  
-          <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden><span class="eyebrow" id="dialog-kicker">TAKE A BREATH</span><h2 id="dialog-title">歇一会儿</h2><p id="dialog-text">冰海会在这里等你。</p><blockquote id="chapter-story" class="chapter-story" hidden></blockquote><div id="chapter-list" class="chapter-list" aria-label="旅程章节" hidden></div><button class="primary-button" id="resume">继续冒险 <span>→</span></button><div class="dialog-actions"><button class="dialog-restart" id="restart">重新开始本关</button><button class="dialog-restart" id="dialog-chapters">选择章节</button><button class="dialog-restart" id="replay">重玩整段旅程</button></div></div>  
-        </div>  
-        <div id="chapter-transition" class="chapter-transition" role="status" aria-live="polite" hidden></div>  
-        <div class="scene-caption" id="scene-caption" hidden><span>南纬 66° · 浮冰海岸</span><i></i><span>去看看大海的另一边</span></div>  
+      <section class="game-frame" data-mode="menu" aria-label="企鹅横版闯关游戏">
+  
+        <canvas id="game" width="1280" height="720" tabindex="0" aria-label="企鹅游戏画面"></canvas>
+  
+        <img id="menu-cover" class="menu-cover" src="./assets/menu/cover.webp" width="1280" height="720" fetchpriority="high" alt="企鹅站在冰块上，远处是冰海与雪山">
+  
+        <div class="vignette"></div>
+  
+        <div class="game-top" id="game-hud" hidden>
+  
+          <div class="chapter"><span class="eyebrow" id="chapter-number">1/5</span><strong id="stage">初见冰海</strong><div class="health-box" id="health-box"><span class="sr-only" id="health-value" aria-hidden="true">100 / 100</span><div class="health-fish-track" id="health-meter" role="progressbar" aria-label="生命值：每条小鱼代表20%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div></div></div>
+  
+          <div class="route" role="progressbar" aria-label="本章行进进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="route-nest" role="img" aria-label="起点企鹅巢"></span><div class="route-track" aria-hidden="true"><i id="route-fill"></i><b id="route-dot"></b></div><span id="route-end" class="route-flag" role="img" aria-label="终点旗子"></span></div>
+  
+          <button id="retry" class="glass-button">↻ <span id="retry-label">回起点重试</span></button>
+  
+        </div>
+  
+        <div class="game-bottom" id="bottom-hud" hidden>
+  
+          <div class="movement"><span id="mode-icon" role="img" aria-label="冰面滑行">↝</span><div hidden><small id="mode-label">冰面滑行</small><strong id="speed" hidden aria-hidden="true">0 <em>m/s</em></strong></div></div>
+  
+          <div class="charge-box" hidden aria-hidden="true"><div class="charge-heading"><span id="charge-label">深潜蓄力</span><strong id="charge-value" hidden aria-hidden="true">0%</strong></div><div class="charge-track"><i id="charge-fill"></i></div><small id="charge-hint" hidden></small></div><div id="charge-meter" class="sr-only" role="progressbar" aria-label="深潜能量：企鹅周围的气泡" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  
+        </div>
+  
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  
+        <div class="overlay" id="overlay">
+  
+          <div class="intro" id="intro">
+  
+            <span class="intro-kicker"><i></i> 一场出于好奇的旅行</span>
+  
+            <h1>向深蓝潜去，<br>向天空<span>跃起。</span></h1>
+  
+            <p>它主动离开了企鹅群，开始独自旅行。<br>它想去看看，大海的另一边。</p>
+  
+            <button class="primary-button" id="start">Start</button>
+  
+            <p id="loading-status" class="loading-status" role="status" aria-live="polite">正在准备旅程…</p>
+  
+            <button class="intro-chapters" id="intro-chapters">翻开旅程目录</button><p class="journey-status" id="journey-status">两段练习与十三章旅程 · 已走过 0 / 15 站</p>
+  
+          </div>
+  
+          <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden><span class="eyebrow" id="dialog-kicker">TAKE A BREATH</span><h2 id="dialog-title">歇一会儿</h2><p id="dialog-text">冰海会在这里等你。</p><blockquote id="chapter-story" class="chapter-story" hidden></blockquote><div id="chapter-list" class="chapter-list" aria-label="旅程章节" hidden></div><button class="primary-button" id="resume">继续冒险 <span>→</span></button><div class="dialog-actions"><button class="dialog-restart" id="restart">重新开始本关</button><button class="dialog-restart" id="dialog-chapters">选择章节</button><button class="dialog-restart" id="replay">重玩整段旅程</button></div></div>
+  
+        </div>
+  
+        <div id="chapter-transition" class="chapter-transition" role="status" aria-live="polite" hidden></div>
+  
+        <div class="scene-caption" id="scene-caption" hidden><span>南纬 66° · 浮冰海岸</span><i></i><span>去看看大海的另一边</span></div>
+  
       </section>
       <div id="touch-controls" hidden role="group" aria-label="触屏操作">
         <div id="touch-joystick" role="img" aria-label="移动摇杆，左右移动，水中上下游动">
@@ -68,10 +91,16 @@
     </div>
     <p id="rotate-hint" hidden>横屏游玩，操作空间更宽。</p>
 
+    <dialog id="field-guide" class="field-guide" aria-labelledby="field-guide-title">
+      <img class="guide-paper" src="./assets/optimized/d4ebe57cbfe3328fea7e39bcd591bee7b7f529805bc7798bf54495ecb046172e.webp" alt="" aria-hidden="true">
+      <header class="guide-heading"><div><small>沿途相遇 · FIELD NOTES</small><h2 id="field-guide-title">海湾生物手记</h2><p id="guide-count"></p></div><button id="guide-close" class="icon-button" aria-label="关闭图鉴" autofocus></button></header>
+      <div class="guide-pages"><nav id="guide-list" aria-label="生物条目"></nav><article id="guide-detail" aria-live="polite"></article></div>
+    </dialog>
+    <span id="guide-notice" role="status" aria-live="polite"></span>
     <footer class="credits">
       <button id="credits-open" class="credits-link" aria-haspopup="dialog">素材致谢</button>
       <dialog id="credits" class="credits-popup" aria-labelledby="credits-title">
-        <button id="credits-close" class="credits-close" aria-label="关闭素材致谢" autofocus>×</button>
+        <button id="credits-close" class="credits-close" aria-label="关闭素材致谢" autofocus></button>
         <h2 id="credits-title">素材致谢</h2>
         <p>配乐：<a href="https://soundcloud.com/cleytonkauffman" target="_blank" rel="noopener noreferrer">Cleyton Kauffman</a>；音效：<a href="https://freesound.org/s/743910/" target="_blank" rel="noopener noreferrer">Alex_eapo</a>、<a href="https://freesound.org/s/212143/" target="_blank" rel="noopener noreferrer">qubodup</a>、<a href="https://freesound.org/s/195877/" target="_blank" rel="noopener noreferrer">blaukreuz</a>、<a href="https://mixkit.co/free-sound-effects/bubbles/" target="_blank" rel="noopener noreferrer">Mixkit</a>。感谢创作者分享。</p>
       </dialog>

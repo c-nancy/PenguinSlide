@@ -20,6 +20,8 @@ export function resolveImpacts(p,impacts,contacts){
   if(p.dead)return;
   let strongest=null,wall=null;
   for(const impact of impacts){
+    // Invisible limits constrain movement without acting as damaging terrain.
+    if(impact.kind==='boundary')continue;
     if(impact.kind==='landing'&&!(impact.angle>HEALTH.safeLandingAngle+1e-9))continue;
     if(previous.has(impact.key)||impactDamage(impact.speed)===0)continue;
     if(!strongest||impact.speed>strongest.speed)strongest=impact;

@@ -141,10 +141,11 @@ const GROUND_PROPS=new Set(['cairn','signpost','rocks','footprints','envelope','
 function decorations(c,art,level,cam,behind=false){
   const W=cam.width??VIEW_WIDTH;
   for(const item of level.decorations||[]){
-    if((item.kind==='cave-arch')!==behind)continue;
+    const layer=item.layer==='seabed'?'seabed':item.kind==='cave-arch';
+    if(layer!==behind)continue;
     const [dw,dh]=PROP_SIZE[item.kind]||[60,60],w=item.w||dw,h=item.h||dh;
     if(item.x+w<cam.x||item.x-w>cam.x+W)continue;
-    c.save();if(behind)c.globalAlpha=.42;
+    c.save();if(behind===true)c.globalAlpha=.42;
     if(GROUND_PROPS.has(item.kind))drawGroundedSprite(c,art,item.kind,level,cam,item.x,item.y,w,h);
     else drawSprite(c,art,item.kind,item.x-w/2-cam.x,(item.kind==='buoy'?buoySurfaceY(item,level):item.y)-h-cam.y+(item.kind==='buoy'?h*.4:0),w,h);
     c.restore();
@@ -233,6 +234,7 @@ export function render(c,state,level){
     const ratio=sprite?.rect?sprite.rect.w/sprite.rect.h:65/94,height=Math.min(94,96/ratio),width=height*ratio;
     drawSprite(c,art,sprite?.id||'kelp',x+92-cam.x-width/2,bed+8-height,width,height);
   }
+  decorations(c,art,level,cam,'seabed');
   // Camera limits keep the seabed lower edge at the viewport bottom.
   for(let x=Math.floor(cam.x/240)*240;x<cam.x+W+240;x+=240)
     drawSprite(c,art,'seabed',x-cam.x,bed-28,252,74);

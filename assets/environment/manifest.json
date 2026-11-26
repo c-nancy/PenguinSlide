@@ -357,6 +357,16 @@
       }
     },
     {
+      "id": "giant-kelp",
+      "file": "../scenery/giant-kelp.png",
+      "rect": {
+        "x": 104,
+        "y": 14,
+        "w": 580,
+        "h": 2144
+      }
+    },
+    {
       "id": "kelp-02",
       "file": "../scenery/kelp-02.png",
       "rect": {

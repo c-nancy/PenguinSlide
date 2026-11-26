@@ -343,7 +343,7 @@ function stepCore(p,input,level,dt) {
   const incoming={vx:p.vx,vy:p.vy};
   p.x+=p.vx*dt;
   const bounded=clamp(p.x,CONFIG.radius,level.width-CONFIG.radius);
-  if(bounded!==p.x){impact(p.vx>0?'edge:right':'edge:left',Math.abs(p.vx),p.vx>0?-1:1,0);p.vx=0;}p.x=bounded;
+  if(bounded!==p.x){impact(p.vx>0?'edge:right':'edge:left',Math.abs(p.vx),p.vx>0?-1:1,0,{kind:'boundary'});p.vx=0;}p.x=bounded;
   for(const [index,s] of level.solids.entries()){
     if(s.kind==='reef')continue;
     if(hasShape(s)){
@@ -451,7 +451,7 @@ function stepCore(p,input,level,dt) {
     restartCharge(p,level);
   }
   // Visual feedback includes safe landings, independently of damage rules.
-  p.impactEffect=impacts.filter(hit=>hit.speed>180&&!p.contacts.includes(hit.key))
+  p.impactEffect=impacts.filter(hit=>hit.kind!=='boundary'&&hit.speed>180&&!p.contacts.includes(hit.key))
     .sort((a,b)=>b.speed-a.speed)[0]||null;
   resolveImpacts(p,p.rockHit?[]:impacts,[...touchingSurfaces(p,level),...impacts.map(hit=>hit.key)]);
   if(wasWet&&p.reaction)restartCharge(p,level);

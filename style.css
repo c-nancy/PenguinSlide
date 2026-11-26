@@ -141,10 +141,9 @@
   }
 }
 #music{display:inline-grid;place-items:center;padding:0}
-.music-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.music-icon ellipse{fill:currentColor;stroke:none}
-.music-icon .music-mute-mark{stroke-width:2.3}
-#music[aria-pressed="true"] .music-mute-mark{display:none}
+#music[aria-pressed="true"]{background-image:url('./assets/optimized/d5d327e84d3e720608cc39f58858339fdadfcd4d793abeb763b907271f5f15f1.webp')}
+#music[aria-pressed="false"]{background-image:url('./assets/optimized/13b4cd24d6195a82320a7726880fcc53d6af43b885021a5154cfb145586569f1.webp')}
+#music{background-repeat:no-repeat;background-position:center;background-size:130%}
 @media(max-width:550px){.health-fish-track{gap:3px}.game-top{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.health-fish .fish-fill{transition:none}}
 .underwater .chapter strong,.underwater .route{color:#40483d}.underwater .eyebrow{color:#6d7565}.underwater .route-track{background:#59614b33}.underwater .route-track>i{background:#807b58}
@@ -467,3 +466,24 @@ button:disabled{cursor:default}.primary-button:disabled{opacity:.65;transform:no
 .credits-close{position:absolute;right:14px;top:12px;width:32px;height:32px;padding:0;border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
 .credits-link:focus-visible,.credits-popup a:focus-visible,.credits-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:550px){.credits{margin-top:10px}.credits-popup{padding:20px;font-size:12px}}
+
+/* A small field notebook, using the coast's paper and graphite palette. */
+#field-guide-open{position:relative;display:grid;place-items:center;background-image:url('./assets/optimized/e121cd9d2d572582554f656994c39e1e96e458a307d550f1519b7f1314497562.webp');background-position:center;background-repeat:no-repeat;background-size:100%}
+#guide-close,.credits-close{background-image:url('./assets/optimized/46aaecf10ca44b3a1d6db91d58806f075c576624c53a9ed7544664470ffa6ac5.webp');background-position:center;background-repeat:no-repeat;background-size:210%}
+#field-guide-open.has-new::after{content:"";position:absolute;right:1px;top:1px;width:6px;height:6px;border-radius:50%;background:#ad834e;border:2px solid #f4efe5}
+.field-guide{box-sizing:border-box;width:min(850px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:26px 30px 16px;border:1px solid #bcb4a4;border-radius:12px 4px 4px 12px;background:#f7f2e7;color:#464b41;box-shadow:0 14px 70px #38372f40;overflow:auto}
+.field-guide::backdrop{background:#393b3559;backdrop-filter:blur(5px)}
+.guide-heading{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #d6cfbf;padding-bottom:14px;gap:12px}
+.guide-heading small{font-size:10px;letter-spacing:2px;color:#777c6f}.guide-heading h2{font-size:24px;letter-spacing:2px;margin:8px 0}.guide-heading p{font-size:12px;margin:0;color:#777c6f}
+.guide-pages{display:grid;grid-template-columns:310px 1fr;gap:28px;padding-top:20px}#guide-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:8px}
+.guide-entry{background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 3px;color:inherit;font:inherit;cursor:pointer;min-height:94px}.guide-entry[aria-pressed="true"]{border-color:#bdb4a0;background:#ede6d6}.guide-entry:hover{background:#eee8dc}.guide-entry canvas{display:block;width:100%;height:57px;object-fit:contain}.guide-entry span{display:block;font-size:11px;line-height:1.5;margin-top:4px}
+.guide-entry.locked canvas{filter:brightness(0);opacity:.16}.guide-entry.locked span{color:#929386}
+#guide-detail{border-left:1px solid #d6cfbf;padding-left:28px;min-width:0}#guide-detail canvas{width:100%;height:230px;object-fit:contain;display:block}#guide-detail small{color:#868775;letter-spacing:2px;font-size:11px}#guide-detail h3{font-size:22px;letter-spacing:2px;margin:12px 0}#guide-detail p{font-size:13px;line-height:1.9;color:#686e60;margin:8px 0}#guide-detail.locked canvas{filter:brightness(0);opacity:.18}
+#guide-notice{position:fixed;right:30px;top:80px;z-index:30;background:#f7f2e7ee;border:1px solid #d6cfbf;border-radius:6px;color:#646b5c;font-size:12px;padding:10px 15px;pointer-events:none}#guide-notice:empty{display:none}
+.field-guide button:focus-visible,#field-guide-open:focus-visible{outline:2px solid #7d928c;outline-offset:3px}
+@media(max-width:650px){.field-guide{padding:18px 16px 12px}.guide-pages{grid-template-columns:1fr;gap:16px}#guide-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.guide-entry{min-height:80px}.guide-entry canvas{height:44px}#guide-detail{border-left:0;border-top:1px solid #d6cfbf;padding:15px 0 0}#guide-detail canvas{height:170px}.guide-heading h2{font-size:20px}#guide-notice{top:60px;right:12px;max-width:80vw}}
+.touch-mode #field-guide-open,.touch-mode #guide-close{min-width:44px;min-height:44px}
+.field-guide{position:relative;isolation:isolate;padding:43px 57px 58px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:auto}
+.guide-paper{position:absolute;left:50%;top:50%;z-index:0;max-width:none;max-height:none;object-fit:fill;transform:translate(-50%,-50%) rotate(90deg);pointer-events:none;user-select:none}
+.field-guide>:not(.guide-paper){position:relative;z-index:1}
+@media(max-width:650px){.field-guide{padding:25px 29px 49px}#guide-detail canvas{height:130px}}

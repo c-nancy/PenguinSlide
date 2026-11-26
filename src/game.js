@@ -1,3 +1,4 @@
+import {createFieldGuide} from './field-guide-ui.js';
 import {createBubbleSound} from './bubble-sound.js';
 import {createSeals,updateSeals,sealEffects} from './seals.js';
 import {movingWorld} from './moving-ice.js';
@@ -64,6 +65,11 @@ const healingFeedback=createHealingFeedback(canvas,$('health-meter'),()=>reduced
 const keys=new Set();
 let last=0,accumulator=0,jumpQueued=false,elapsed=0,started=false,chaptersReturn='menu',effectTick=0;
 let transitioning=false,artReady=false,transitionInterrupted=false,failedChapter=null;
+let guideReturn='menu';
+const fieldGuide=createFieldGuide({storage,getArt:()=>state.art,
+ onOpen:()=>{guideReturn=state.mode;clearInput();setMode('guide');},
+ onClose:()=>{clearInput();if(guideReturn==='playing')play();else setMode(guideReturn);}
+});
 const notices=createNotices(id=>{if(id&&!progress.seenStory.includes(id)){progress={...progress,seenStory:[...progress.seenStory,id]};persist();}});
 function persist(){saveProgress(campaignStorage,progress);}
 function setMode(mode){if(mode!=='playing')healingFeedback.clear();state.mode=mode;music.setMode(mode);waterSound.setMode(mode);bubbleSound.setMode(mode);frameElement.dataset.mode=mode;frameElement.dataset.chapter=level.id;touchControls.hidden=!touchMode||mode!=='playing';}
@@ -223,7 +229,7 @@ $('credits').addEventListener('click',event=>{
   if(event.target===$('credits')&&(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom))$('credits').close();
 });
 window.addEventListener('keydown',e=>{
-  if($('credits').open||e.target instanceof Element&&e.target.closest('.credits'))return;
+  if($('field-guide').open||$('credits').open||e.target instanceof Element&&e.target.closest('.credits'))return;
   if(transitioning){e.preventDefault();return;}
   if(e.code==='Tab'&&!$('overlay').hidden&&state.mode!=='menu'){
     const buttons=[...$('dialog').querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
@@ -330,6 +336,7 @@ function burst(kind,count=20){
 }
 function update(dt){
   if(state.mode!=='playing')return;
+  if(effectTick%30===0)fieldGuide.observe(state,movingWorld(p,level));
   state.time+=dt;
   elapsed+=dt;effectTick++;
   const swimY=p.wet?joystick.y:0;
@@ -431,6 +438,7 @@ function updateHUD(){
   $('pause').disabled=!['playing','paused'].includes(state.mode);
   $('retry').disabled=state.mode!=='playing';
   $('chapters').disabled=transitioning||state.mode==='chapters';
+  $('field-guide-open').disabled=!artReady||transitioning;
 }
 function resize(){
   healingFeedback.clear();
