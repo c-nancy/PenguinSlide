@@ -35,7 +35,6 @@ export function createFieldGuide({storage,getArt,onOpen,onClose}){
   for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.id===selected));
  }
  function refresh(){
-  $('guide-count').textContent=`已收录 ${store.seen.size} / ${CREATURES.length} 种生物`;
   list.replaceChildren();
   for(const entry of CREATURES){const seen=store.seen.has(entry.id),b=document.createElement('button');b.type='button';b.className='guide-entry'+(seen?'':' locked');b.dataset.id=entry.id;b.setAttribute('aria-label',seen?entry.name:'尚未收录的生物');b.append(artwork(entry));const name=document.createElement('span');name.textContent=seen?entry.name:'未相遇';b.append(name);b.onclick=()=>{selected=entry.id;showDetail();};list.append(b);}
   showDetail();

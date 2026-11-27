@@ -6,17 +6,17 @@ import {iceBottomAt} from './bottom-edge.js';
 import {hasShape,shapeOverlap} from './shape-collision.js';
 export const GUIDE_KEY='little-penguin.field-guide.v1';
 export const CREATURES=[
- ['penguin','旅行的小企鹅','旅伴','penguin','在冰面上滑行，潜入深水积蓄力量，再跃向高处。雪面上还可以捡雪、投掷雪球。'],
- ['emperor','帝企鹅一家','岸上的邻居','checkpoint-family-standing','在企鹅巢旁等待旅人。抵达巢穴可以恢复状态，并从这里继续旅程。'],
- ['petrel','海燕','海鸟','bird-petrel-standing','停在岸边和浮冰上，企鹅靠近或雪球飞来时会惊飞。'],
- ['skua','贼鸥','海鸟','bird-skua-standing','留意海岸上的身影。靠近时，它会离开落脚处飞向远方。'],
- ['albatross','信天翁','海鸟','bird-albatross-standing','起飞时振翅两次，随后展开双翼滑翔。雪球也能将它惊飞。'],
- ['leopard','豹海豹','水中生物','leopard','会在水中巡游，警觉后快速追赶企鹅。经过它的活动区域时，留出迂回空间。'],
- ['fur','海狗','水中生物','fur','在水中巡视，发现靠近的企鹅后可能冲撞。观察它的动向，再选择通过时机。'],
- ['jellyfish','水母','水中生物','jellyfish','张开时轻轻漂浮，收缩时推进。气泡环可以驱赶它；碰到伞盖会弹开，要避开触须。'],
- ['fish','鱼群','水中生物','fish-school-02','在水下缓缓游动，为旅程作伴。它们是场景中的生物，不会阻挡企鹅。'],
- ['kelp','海藻','海底植物','kelp','扎根在海底卵石间。沿途能见到几种不同的枝叶形态，企鹅可以自由游过。'],
- ['giant-kelp','巨藻','海底植物','giant-kelp','在回潮冰室的左侧水域，从海底向上伸展。细长的枝叶间留着自由游动的空间。']
+ ['penguin','旅行家','我','penguin','觉得要到哪里看看才行。\n就这样出发去远方啦。'],
+ ['emperor','帝企鹅一家','邻居','checkpoint-family-standing','友好的帝企鹅邻居。\n宝宝也很可爱（虽然比我还高）。'],
+ ['petrel','海燕','海鸟','bird-petrel-standing','停在岸边和浮冰上。\n非常轻盈。'],
+ ['skua','贼鸥','海鸟','bird-skua-standing','留意海岸上的身影。\n可不能让它接近幼鸟。'],
+ ['albatross','信天翁','海鸟','bird-albatross-standing','它们会滑翔。\n真羡慕啊。'],
+ ['leopard','豹海豹','水中生物','leopard','会捕食企鹅的动物。\n危险！危险！！'],
+ ['fur','南极毛皮海狮','水中生物','fur','又被称为「海狗」。\n据说1000只中只有一只是白色的。'],
+ ['jellyfish','水母','水中生物','jellyfish','半透明的生物。\n触须有毒。'],
+ ['fish','沙丁鱼','水中生物','fish-school-02','随处可见的鱼类。\n为旅程作伴。'],
+ ['kelp','海草','植物','kelp','扎根在海底卵石间的植物。\n随水飘荡的样子很漂亮。'],
+ ['giant-kelp','巨藻','植物','giant-kelp','从海底向上伸展，非常高大。']
 ].map(([id,name,group,sprite,text])=>({id,name,group,sprite,text}));
 const known=new Set(CREATURES.map(c=>c.id));
 export function createGuideStore(storage){
