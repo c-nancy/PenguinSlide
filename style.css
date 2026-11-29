@@ -14,6 +14,8 @@
 .chapter .health-box.low{background:transparent}
 .health-box.low .fish-fill{filter:sepia(1) saturate(2.5) hue-rotate(310deg)}
 .icon-button:disabled{opacity:.4;cursor:default}
+#pause{display:grid;place-items:center;border:0;border-radius:0;background:transparent;padding:0}
+#pause img{display:block;width:18px;height:21px;object-fit:contain}
 
 .touch-mode .shell {
   padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
@@ -487,3 +489,4 @@ button:disabled{cursor:default}.primary-button:disabled{opacity:.65;transform:no
 .guide-paper{position:absolute;left:50%;top:50%;z-index:0;max-width:none;max-height:none;object-fit:fill;transform:translate(-50%,-50%) rotate(90deg);pointer-events:none;user-select:none}
 .field-guide>:not(.guide-paper){position:relative;z-index:1}
 @media(max-width:650px){.field-guide{padding:25px 29px 49px}#guide-detail canvas{height:130px}}
+#field-guide-open,#music,#pause,#guide-close{border:0;border-radius:0;background-color:transparent;box-shadow:none}

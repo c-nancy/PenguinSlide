@@ -25,8 +25,11 @@ import {createWaterSound} from './water-sound.js';
 import {loadOnceAfterCover} from './menu-loading.js';
 import {isJumpKey,keyboardAxes} from './controls.js';
 import {canThrowSnowball} from './snowballs.js';
+import {releaseImageURL} from './release-images.js';
 
 const $=id=>document.getElementById(id);
+const PLAY_ICON_URL=releaseImageURL(new URL('../assets/ui/music/play.png',import.meta.url).href);
+const PAUSE_ICON_URL=releaseImageURL(new URL('../assets/ui/music/pause.png',import.meta.url).href);
 const query=new URLSearchParams(location.search);
 const mobileDemo=query.get('demo')==='mobile';
 const touchMode=mobileDemo||query.get('mobile')==='1'||matchMedia('(pointer: coarse)').matches;
@@ -434,7 +437,7 @@ function updateHUD(){
   $('retry-label').textContent=p.checkpoint?'回巢重试':'回起点重试';
   const progress=Math.min(100,Math.max(0,(p.x-level.start.x)/(level.goalX-level.start.x)*100));$('route-fill').style.width=progress+'%';$('route-dot').style.left=progress+'%';
   document.querySelector('.route').setAttribute('aria-valuenow',Math.round(progress));
-  $('pause').textContent=state.mode==='paused'?'▷':'Ⅱ';$('pause').setAttribute('aria-label',state.mode==='paused'?'继续游戏':'暂停游戏');
+  $('pause-icon').src=state.mode==='paused'?PLAY_ICON_URL:PAUSE_ICON_URL;$('pause').setAttribute('aria-label',state.mode==='paused'?'继续游戏':'暂停游戏');
   $('pause').disabled=!['playing','paused'].includes(state.mode);
   $('retry').disabled=state.mode!=='playing';
   $('chapters').disabled=transitioning||state.mode==='chapters';
