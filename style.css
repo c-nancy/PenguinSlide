@@ -5,7 +5,7 @@
 /* Graphite art uses warm, light paper even below the waterline. */
 :root{background:#f4efe5;color:#3f443d}.game-frame{background:#eee7d8;border-color:#cfc8b9}.vignette{opacity:.22}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.health-heart-track{display:flex;align-items:center;gap:4px;margin-top:3px}
+.health-heart-track{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px}
 .health-heart{position:relative;display:block;width:20px;aspect-ratio:320/298;min-width:0}
 .health-heart img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
 .healing-heart-flight{position:fixed;left:0;top:0;z-index:100;width:44px;height:auto;object-fit:contain;pointer-events:none;user-select:none;transform-origin:center;opacity:0;will-change:transform,opacity}
