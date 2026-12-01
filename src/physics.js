@@ -66,7 +66,7 @@ function recordDepth(p,level) {
   const depth=clamp((level.tide||level.gates)?p.tideDiveDepth:absoluteDepth-(p.chargeFloor||0),0,CONFIG.maxDepth);
   if(depth>p.maxDepth){p.energy+=storedWork(depth)-storedWork(p.maxDepth);p.maxDepth=depth;}
 }
-function restartCharge(p,level){
+export function restartCharge(p,level){
   p.energy=0;p.boosting=false;p.lastCharge=0;p.maxDepth=0;
   p.chargeFloor=Math.max(0,p.y-level.waterY);p.rechargePending=true;
 }

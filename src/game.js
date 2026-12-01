@@ -358,14 +358,10 @@ function update(dt){
     if(updateSeals(state.seals,p,movingWorld(p,level),dt))retry();
     return;
   }
-  if(state.seals.some(s=>s.mode==='charge')){
-    updateSeals(state.seals,p,movingWorld(p,level),dt);
-    return;
-  }
   if(level.thinIce?.length){const world=movingWorld(p,level);world.sealActors=state.seals;world.camera=state.cam;}
   step(p,input,level,dt);
   if(input.surfaceHop&&(p.surfaceJumped||p.event==='breach'))joystick.breached=true;
-  if(updateSeals(state.seals,p,movingWorld(p,level),dt)){resetPlayer(p,level);resetPose(p);clearEffects();state.cam.y=cameraY(level,p);return;}
+  updateSeals(state.seals,p,movingWorld(p,level),dt);
   sealEffects(state.seals,state.rings,state.ambientBubbles,state.time);
   const ringWorld=movingWorld(p,level);
   updateRings(state.rings,ringWorld,dt,state.ambientBubbles,state.time,(ring,x,y)=>repelJellyfishWithRing(p,ringWorld,ring,x,y));

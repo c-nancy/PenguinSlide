@@ -22,10 +22,6 @@ export function balanceWaterLevels(levels){
  // The fixed body sits below moving ice, with a broad shallow and deep choice.
  add(seals,ice('swim-entry-ice',1030,1220,650,800));
  add(seals,{id:'swim-turn-ridge',x1:3060,x2:3270,y1:760,y2:760,bottom:1280,kind:'shelf'});
- // The chase ends before the mandatory rise, leaving a broad recovery turn.
- Object.assign(seals.seals[0],{x:900,y:550});
- Object.assign(seals.seals[1],{left:2200,right:2780,x:2500});
-
  const high=levels[7];
  for(const floe of high.movingIce.slice(1))floe.period=10;
  add(high,{...ice('high-relay',4790,5050,235,900),kind:'tunnel'});

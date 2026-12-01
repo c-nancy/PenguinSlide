@@ -124,7 +124,12 @@ export const STORY_LEVELS=[
 ];
 const shuttle=(id,a,b,w,period)=>({id,x1:(a+b)/2,x2:(a+b)/2+w,y1:350,y2:350,bottom:490,kind:'floe',floeVariant:'floe-shallow',motion:'slow',amplitude:(b-a)/2,period,phase:-Math.PI/2});
 STORY_LEVELS[3].goal.kind='shore';
-STORY_LEVELS.push(chapter(5,'漂移冰原·2','bay',[block(-100,500,350),block(1500,2100,350,350,'checkpoint'),block(4200,4800,350,350,'checkpoint'),block(7100,7800,350,350,'finish')],[[500,1500],[2100,4200],[4800,7100]],[1750,4450],7550,{entry:'',mid:'',exit:'',transition:''},{bottom:1040,movingIce:[shuttle('safe',520,1080,400,26),shuttle('pair-a',2120,2850,390,28),shuttle('pair-b',3260,3790,390,30),shuttle('triple-a',4820,5500,380,27),shuttle('triple-b',5900,6200,380,29),shuttle('triple-c',6600,6700,380,25)],seals:[{species:'fur',left:650,right:1350,x:1000,y:650,range:380},{species:'leopard',left:2200,right:4080,x:3300,y:650,range:850},{species:'fur',left:4900,right:5800,x:5400,y:650,range:450},{species:'leopard',left:5900,right:6980,x:6500,y:650,range:850}]}));
+STORY_LEVELS.push(chapter(5,'漂移冰原·2','bay',[block(-100,500,350),block(1500,2100,350,350,'checkpoint'),block(4200,4800,350,350,'checkpoint'),block(7100,7800,350,350,'finish')],[[500,1500],[2100,4200],[4800,7100]],[1750,4450],7550,{entry:'',mid:'',exit:'',transition:''},{bottom:1040,movingIce:[shuttle('safe',520,1080,400,26),shuttle('pair-a',2120,2850,390,28),shuttle('pair-b',3260,3790,390,30),shuttle('triple-a',4820,5500,380,27),shuttle('triple-b',5900,6200,380,29),shuttle('triple-c',6600,6700,380,25)],
+ seals:[
+  {species:'fur',left:580,right:1085,x:840,y:550,heading:-1},
+  {species:'leopard',left:2220,right:2970,x:2580,y:620,heading:-1},
+  {species:'fur',left:4900,right:5570,x:5170,y:560}
+ ]}));
 const thin=(id,x1,x2)=>({id,x1,x2,y1:350,y2:350,bottom:440,kind:'floe',floeVariant:'floe-shallow'});
 const restIce=(x1,x2,y)=>({...block(x1,x2,y,y,'floe',480),floeVariant:'floe-shallow'});
 STORY_LEVELS[4].goal.kind='shore';
@@ -138,7 +143,7 @@ STORY_LEVELS[5].thinIce.filter(s=>s.id.startsWith('choice-')).forEach((s,i)=>{
  const top=[350,330,350,320,340,350][i];s.y1=s.y2=top;s.bottom=top+90;
 });
 STORY_LEVELS[5].goal.kind='shore';
-STORY_LEVELS[5].seals=[{species:'fur',left:6100,right:7250,x:6650,y:620,range:420}];
+STORY_LEVELS[5].seals=[{species:'fur',left:5940,right:6550,x:6190,y:560}];
 STORY_LEVELS.push(chapter(7,'薄冰小径·2','bay',[
  block(-100,500,350),block(1400,2000,395,350,'checkpoint'),
  block(2540,2810,350,350,'floe',490),block(3400,4000,395,350,'checkpoint'),
@@ -151,10 +156,10 @@ STORY_LEVELS.push(chapter(7,'薄冰小径·2','bay',[
  thinIce:[thin('review',520,920),thin('fur-a',2020,2280),thin('fur-b',2280,2540),thin('fur-c',2810,3300),
  ...Array.from({length:4},(_,i)=>thin('leopard-'+i,4020+i*272,4292+i*272-(i===3?8:0))),
  ...Array.from({length:9},(_,i)=>thin('last-'+i,5820+i*277,6097+i*277-(i===8?102:0))).filter((_,i)=>i!==3&&i!==6)],
- seals:[{species:'fur',left:2130,right:3240,x:2520,y:600,range:420},
- {species:'leopard',left:4130,right:5060,x:4540,y:620,range:700},
- {species:'fur',left:6000,right:7100,x:6550,y:600,range:420},
- {species:'leopard',left:7200,right:8200,x:7700,y:620,range:700}]}));
+ seals:[
+  {species:'fur',left:2130,right:2530,x:2320,y:565,heading:-1},
+  {species:'leopard',left:4160,right:5050,x:4600,y:580}
+ ]}));
 STORY_LEVELS[6].thinIce.filter(s=>s.id.startsWith('last-')).forEach((s,i)=>{
  if(i<6)s.x2-=80;
  s.y1=s.y2=[350,330,350,340,350,340,350][i];s.bottom=s.y1+90;
